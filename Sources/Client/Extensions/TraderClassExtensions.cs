@@ -1,7 +1,7 @@
 using System;
-using System.Reflection;
 using Comfort.Common;
 using EFT;
+using EFT.Trading;
 using SwiftXP.SPT.Common.Sessions;
 using SwiftXP.SPT.ShowMeTheMoney.Client.Contexts.Holders;
 
@@ -9,17 +9,14 @@ namespace SwiftXP.SPT.ShowMeTheMoney.Client.Extensions;
 
 public static class TraderClassExtensions
 {
-    private static readonly FieldInfo s_supplyDataField =
-        typeof(TraderClass).GetField("SupplyData_0", BindingFlags.Public | BindingFlags.Instance);
+    public static SupplyData? GetSupplyData(this Trader trader) =>
+        trader._supplyData;
 
-    public static SupplyData? GetSupplyData(this TraderClass trader) =>
-        s_supplyDataField?.GetValue(trader) as SupplyData;
-
-    public static async void UpdateSupplyData(this TraderClass trader)
+    public static async void UpdateSupplyData(this Trader trader)
     {
         try
         {
-            if (s_supplyDataField.GetValue(trader) is null)
+            if (trader._supplyData is null)
             {
                 Result<SupplyData> result = await SptSession.Session.GetSupplyData(trader.Id);
                 if (result.Failed)
@@ -30,7 +27,7 @@ public static class TraderClassExtensions
                     return;
                 }
 
-                s_supplyDataField.SetValue(trader, result.Value);
+                trader._supplyData = result.Value;
             }
         }
         catch (Exception exception)

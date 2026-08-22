@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using EFT;
 using EFT.InventoryLogic;
+using EFT.Trading;
 using SwiftXP.SPT.Common.ConfigurationManager;
 using SwiftXP.SPT.Common.Constants;
 using SwiftXP.SPT.Common.Sessions;
@@ -21,19 +22,18 @@ public class TraderPriceService
     public bool GetBestTraderPrice(TradeItem tradeItem)
     {
         TradePrice? highestTraderPrice = null;
-        foreach (TraderClass trader in SptSession.Session.Traders)
+        foreach (Trader trader in SptSession.Session.Traders)
         {
             if (IsTraderAvailable(trader))
             {
-                TraderClass.GStruct300? singleObjectPrice = null;
-                TraderClass.GStruct300? totalPrice = null;
+                Trader.ItemPrice? singleObjectPrice = null;
+                Trader.ItemPrice? totalPrice = null;
 
                 bool hasPrice = TryGetTraderUserItemPrice(trader, tradeItem, out singleObjectPrice, out totalPrice);
                 if (hasPrice && (!PluginContextHolder.Current!.Configuration!.RoublesOnly.IsEnabled() || singleObjectPrice!.Value.CurrencyId.ToString() == SptConstants.CurrencyIds.Roubles))
                 {
                     MongoID? currencyId = singleObjectPrice!.Value.CurrencyId;
                     double? currencyCourse = GetCurrencyCourse(trader, currencyId);
-                    double itemPrice = singleObjectPrice.Value.Amount;
 
                     int? totalItemPrice = totalPrice != null ? totalPrice.Value.Amount : null;
 
@@ -41,7 +41,7 @@ public class TraderPriceService
                         tradeItem,
                         trader.Id,
                         trader.LocalizedName,
-                        singleObjectPrice.Value.Amount,
+                        singleObjectPrice!.Value.Amount,
                         totalItemPrice,
                         currencyCourse,
                         currencyId
@@ -58,7 +58,7 @@ public class TraderPriceService
         return tradeItem.TraderPrice is not null;
     }
 
-    private bool IsTraderAvailable(TraderClass trader)
+    private bool IsTraderAvailable(Trader trader)
     {
         bool isAvailable = trader.Info.Available && !trader.Info.Disabled && trader.Info.Unlocked;
         bool isIgnored = TradersToIgnore.Any(
@@ -68,8 +68,8 @@ public class TraderPriceService
         return isAvailable && !isIgnored;
     }
 
-    private static bool TryGetTraderUserItemPrice(TraderClass trader, TradeItem tradeItem,
-        out TraderClass.GStruct300? singleObjectPrice, out TraderClass.GStruct300? totalPrice)
+    private static bool TryGetTraderUserItemPrice(Trader trader, TradeItem tradeItem,
+        out Trader.ItemPrice? singleObjectPrice, out Trader.ItemPrice? totalPrice)
     {
         singleObjectPrice = null;
         totalPrice = null;
@@ -91,7 +91,7 @@ public class TraderPriceService
         return singleObjectPrice is not null;
     }
 
-    private static double? GetCurrencyCourse(TraderClass trader, MongoID? currencyId)
+    private static double? GetCurrencyCourse(Trader trader, MongoID? currencyId)
     {
         if (!currencyId.HasValue)
             return null;

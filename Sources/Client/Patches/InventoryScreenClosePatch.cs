@@ -14,7 +14,7 @@ public class InventoryScreenClosePatch : ModulePatch
     [PatchPrefix]
 #pragma warning disable CA1707 // Identifiers should not contain underscores
 
-    public static void PatchPrefix(Tooltip __instance)
+    public static void PatchPrefix()
 #pragma warning restore CA1707 // Identifiers should not contain underscores
 
     {
