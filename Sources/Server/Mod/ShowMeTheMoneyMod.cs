@@ -7,11 +7,13 @@ using SwiftXP.SPT.ShowMeTheMoney.Server.Http;
 namespace SwiftXP.SPT.ShowMeTheMoney.Server;
 
 [Injectable(InjectionType = InjectionType.Singleton, TypePriority = OnLoadOrder.Preload + 1)]
+
 #pragma warning disable CS9113 // Parameter is unread.
 public class ShowMeTheMoneyMod(ModHttpListener httpListener) : IOnLoad
 #pragma warning restore CS9113 // Parameter is unread.
+    : IOnLoad
 {
-    public Task OnLoadAsync(CancellationToken cancellationToken = default)
+    public Task OnLoadAsync(CancellationToken cancellationToken)
     {
         return Task.CompletedTask;
     }

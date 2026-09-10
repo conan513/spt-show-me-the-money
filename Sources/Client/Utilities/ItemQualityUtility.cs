@@ -12,7 +12,8 @@ public static class ItemQualityUtility
 
         if (item is Meds medsItem)
         {
-            result = (medsItem.MedKitComponent?.HpResource / medsItem.MedKitComponent?.MaxHpResource) ?? 1d;
+            MedKitComponent? medKitComponent = medsItem.GetItemComponent<MedKitComponent>();
+            result = medKitComponent?.RelativeValue ?? 1d;
         }
         else if (IsRepairable(item, out RepairableComponent repairableComponent) && !item.TryGetItemComponent(out ArmorHolderComponent _))
         {
@@ -24,7 +25,8 @@ public static class ItemQualityUtility
         }
         else if (item is FoodDrink foodDrinkItem)
         {
-            result = (foodDrinkItem.FoodDrinkComponent?.HpPercent / foodDrinkItem.FoodDrinkComponent?.MaxResource) ?? 1d;
+            FoodDrinkComponent? foodDrinkComponent = foodDrinkItem.GetItemComponent<FoodDrinkComponent>();
+            result = foodDrinkComponent?.RelativeValue ?? 1d;
         }
         else if (IsKey(item, out KeyComponent keyComponent) && keyComponent?.NumberOfUsages > 0 && keyComponent?.Template?.MaximumNumberOfUsage > 0)
         {

@@ -14,6 +14,7 @@ using SPTarkov.Server.Core.Models.Common;
 using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 using SPTarkov.Server.Core.Models.Eft.Ragfair;
 using SPTarkov.Server.Core.Models.Enums;
+using SPTarkov.Common.Models.Logging;
 using SPTarkov.Server.Core.Services.Ragfair;
 
 namespace SwiftXP.SPT.ShowMeTheMoney.Server.Services;
@@ -66,17 +67,17 @@ public class FleaPricesService(ISptLogger<FleaPricesService> sptLogger,
                         price = GetAveragePriceFromOffers(itemId);
 
                     if (IsValidPrice(price))
-                        tempResult.TryAdd(itemId, price);
+                        tempResult.TryAdd(itemId.ToString(), price);
 
                     else if (IsValidPrice(fallbackPrice))
-                        tempResult.TryAdd(itemId, fallbackPrice);
+                        tempResult.TryAdd(itemId.ToString(), fallbackPrice);
                 }
                 catch (Exception ex)
                 {
                     sptLogger.Debug($"{Constants.LoggerPrefix}[DEBUG] Error calculating price for item {fleaPrice.Key}: {ex}");
 
                     if (IsValidPrice(fleaPrice.Value))
-                        tempResult.TryAdd(fleaPrice.Key, fleaPrice.Value);
+                        tempResult.TryAdd(fleaPrice.Key.ToString(), fleaPrice.Value);
                 }
             });
 

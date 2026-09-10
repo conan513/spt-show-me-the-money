@@ -2,6 +2,12 @@ using EFT;
 using EFT.InventoryLogic;
 using EFT.UI;
 using EFT.UI.Ragfair;
+using SPT.Reflection.Patching;
+using SwiftXP.SPT.ShowMeTheMoney.Client.Contexts;
+using System.Reflection;
+using UnityEngine;
+using System;
+using System.Text;
 using HarmonyLib;
 using SPT.Reflection.Patching;
 using SwiftXP.SPT.Common.Sessions;
@@ -178,8 +184,8 @@ public class SimpleTooltipShowPatch : ModulePatch
 
         if (PluginContextHolder.Current!.Configuration!.EnableFleaPrices.IsEnabled()
             && (SptSession.Session.RagFair.Available || PluginContextHolder.Current!.Configuration!.AlwaysShowFleaPrice.IsEnabled())
-            && (!Traverse.Create<RagFair>().Field("_settings").GetValue<RagfairSettings>().isOnlyFoundInRaidAllowed
-                || (Traverse.Create<RagFair>().Field("_settings").GetValue<RagfairSettings>().isOnlyFoundInRaidAllowed && tradeItem.Item.MarkedAsSpawnedInSession)
+            && (!RagFair.Settings.isOnlyFoundInRaidAllowed
+                || (RagFair.Settings.isOnlyFoundInRaidAllowed && tradeItem.Item.MarkedAsSpawnedInSession)
                 || PluginContextHolder.Current!.Configuration!.AlwaysShowFleaPrice.IsEnabled()))
         {
             hasFleaPrice = FleaPriceUtility.GetFleaPrice(tradeItem, PluginContextHolder.Current!.Configuration!.IncludeFleaTax, out isCombinedPrice);
@@ -206,8 +212,7 @@ public class SimpleTooltipShowPatch : ModulePatch
 
         foreach (Mod mod in weapon.Mods)
         {
-            Mod clonedMod = mod.CloneItem();
-            clonedMod.Slots = [];
+            Mod clonedMod = mod.CloneForPricing(stripChildSlots: true);
 
             TradeItem modTradeItem = new(clonedMod);
 
@@ -219,8 +224,8 @@ public class SimpleTooltipShowPatch : ModulePatch
 
             if (PluginContextHolder.Current!.Configuration!.EnableFleaPrices.IsEnabled()
                 && (SptSession.Session.RagFair.Available || PluginContextHolder.Current!.Configuration!.AlwaysShowFleaPrice.IsEnabled())
-                && (!Traverse.Create<RagFair>().Field("_settings").GetValue<RagfairSettings>().isOnlyFoundInRaidAllowed
-                    || (Traverse.Create<RagFair>().Field("_settings").GetValue<RagfairSettings>().isOnlyFoundInRaidAllowed && mod.MarkedAsSpawnedInSession)
+                && (!RagFair.Settings.isOnlyFoundInRaidAllowed
+                    || (RagFair.Settings.isOnlyFoundInRaidAllowed && mod.MarkedAsSpawnedInSession)
                     || PluginContextHolder.Current!.Configuration!.AlwaysShowFleaPrice.IsEnabled()))
             {
                 modHasFleaPrice = FleaPriceUtility.GetFleaPrice(modTradeItem, PluginContextHolder.Current!.Configuration!.IncludeFleaTax);
@@ -237,7 +242,7 @@ public class SimpleTooltipShowPatch : ModulePatch
             {
                 modsPrice += modTradeItem.FleaPrice!.GetTotalPriceInRouble();
             }
-            else
+            else if (modHasTraderPrice)
             {
                 modsPrice += modTradeItem.TraderPrice!.GetTotalPriceInRouble();
             }
@@ -254,7 +259,7 @@ public class SimpleTooltipShowPatch : ModulePatch
         ArmorHolderComponent armorHolderComponent = armorItem.GetItemComponent<ArmorHolderComponent>();
         foreach (ArmorPlate armorPlateItemClass in armorHolderComponent.MoveAbleArmorPlates)
         {
-            ArmorPlate clonedPlate = armorPlateItemClass.CloneItem();
+            ArmorPlate clonedPlate = armorPlateItemClass.CloneForPricing(stripChildSlots: true);
             TradeItem plateTradeItem = new(clonedPlate);
 
             bool modHasTraderPrice = false;
@@ -265,8 +270,8 @@ public class SimpleTooltipShowPatch : ModulePatch
 
             if (PluginContextHolder.Current!.Configuration!.EnableFleaPrices.IsEnabled()
                 && (SptSession.Session.RagFair.Available || PluginContextHolder.Current!.Configuration!.AlwaysShowFleaPrice.IsEnabled())
-                && (!Traverse.Create<RagFair>().Field("_settings").GetValue<RagfairSettings>().isOnlyFoundInRaidAllowed
-                    || (Traverse.Create<RagFair>().Field("_settings").GetValue<RagfairSettings>().isOnlyFoundInRaidAllowed && armorPlateItemClass.MarkedAsSpawnedInSession)
+                && (!RagFair.Settings.isOnlyFoundInRaidAllowed
+                    || (RagFair.Settings.isOnlyFoundInRaidAllowed && armorPlateItemClass.MarkedAsSpawnedInSession)
                     || PluginContextHolder.Current!.Configuration!.AlwaysShowFleaPrice.IsEnabled()))
             {
                 modHasFleaPrice = FleaPriceUtility.GetFleaPrice(plateTradeItem, PluginContextHolder.Current!.Configuration!.IncludeFleaTax);
@@ -283,7 +288,7 @@ public class SimpleTooltipShowPatch : ModulePatch
             {
                 platesPrice += plateTradeItem.FleaPrice!.GetTotalPriceInRouble();
             }
-            else
+            else if (modHasTraderPrice)
             {
                 platesPrice += plateTradeItem.TraderPrice!.GetTotalPriceInRouble();
             }
@@ -320,7 +325,7 @@ public class SimpleTooltipShowPatch : ModulePatch
             Ammo? ammoItemClass = ammoBox.Cartridges.Items.First() as Ammo;
             penetrationPower = ammoItemClass?.PenetrationPower;
         }
-        else if (item is Ammo ammoItemClass2)
+        else if (item is Ammo ammoItemClass)
         {
             penetrationPower = ammoItemClass2?.PenetrationPower;
         }
@@ -403,7 +408,7 @@ public class SimpleTooltipShowPatch : ModulePatch
     {
         return SptSession.Session.Profile.Examined(item)
             && (!item.IsContainer || (item.IsContainer && item.IsEmpty()))
-            && !(item.Owner.OwnerType != EOwnerType.Profile && item.Owner is InventoryController);
+            && item.Owner.OwnerType != EOwnerType.Trader;
     }
 
     private static string? GetTextOfInstance()

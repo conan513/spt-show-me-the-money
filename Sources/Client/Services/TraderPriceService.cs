@@ -10,6 +10,7 @@ using SwiftXP.SPT.Common.Sessions;
 using SwiftXP.SPT.ShowMeTheMoney.Client.Contexts.Holders;
 using SwiftXP.SPT.ShowMeTheMoney.Client.Data;
 using SwiftXP.SPT.ShowMeTheMoney.Client.Extensions;
+using SwiftXP.SPT.ShowMeTheMoney.Client.Utilities;
 
 namespace SwiftXP.SPT.ShowMeTheMoney.Client.Services;
 
@@ -76,7 +77,7 @@ public class TraderPriceService
 
         try
         {
-            Item singleItem = tradeItem.Item.CloneItem();
+            Item singleItem = tradeItem.Item.CloneForPricing();
             singleItem.StackObjectsCount = 1;
             singleObjectPrice = trader.GetUserItemPrice(singleItem);
 
@@ -95,6 +96,9 @@ public class TraderPriceService
     {
         if (!currencyId.HasValue)
             return null;
+
+        if (trader.CurrencyCourses != null && trader.CurrencyCourses.TryGetValue(currencyId.Value.ToString(), out double course))
+            return course;
 
         double? result = trader.GetSupplyData()?.CurrencyCourses[currencyId.Value];
 

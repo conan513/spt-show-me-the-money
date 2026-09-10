@@ -7,6 +7,7 @@ using SPTarkov.Common.Models.Logging;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.DI;
 using SPTarkov.Server.Core.Models.Common;
+using SPTarkov.Common.Models.Logging;
 using SPTarkov.Server.Core.Servers.Http;
 using SwiftXP.SPT.ShowMeTheMoney.Server.Services;
 
@@ -26,7 +27,7 @@ public class ModHttpListener(
         return context.Request.Path.StartsWithSegments(Constants.RoutePrefix, StringComparison.OrdinalIgnoreCase);
     }
 
-    public async Task HandleAsync(MongoId sessionId, HttpContext context, CancellationToken cancellationToken = default)
+    public async Task HandleAsync(MongoId sessionId, HttpContext context, System.Threading.CancellationToken cancellationToken)
     {
         try
         {
@@ -34,11 +35,11 @@ public class ModHttpListener(
 
             if (path.Equals(s_pathGetFleaPrices, StringComparison.OrdinalIgnoreCase))
             {
-                await HandleGetFleaPricesAsync(context);
+                await HandleGetFleaPricesAsync(context, cancellationToken);
             }
             else if (path.Equals(s_pathGetPartialRagfairConfig, StringComparison.OrdinalIgnoreCase))
             {
-                await HandleGetPartialRagfairConfigAsync(context);
+                await HandleGetPartialRagfairConfigAsync(context, cancellationToken);
             }
             else
             {
@@ -53,18 +54,18 @@ public class ModHttpListener(
         }
     }
 
-    private async Task HandleGetFleaPricesAsync(HttpContext context)
+    private async Task HandleGetFleaPricesAsync(HttpContext context, System.Threading.CancellationToken cancellationToken)
     {
         IReadOnlyDictionary<string, double> result = fleaPricesService.Get();
 
-        await context.Response.WriteAsJsonAsync(result, context.RequestAborted);
+        await context.Response.WriteAsJsonAsync(result, cancellationToken);
     }
 
-    private async Task HandleGetPartialRagfairConfigAsync(HttpContext context)
+    private async Task HandleGetPartialRagfairConfigAsync(HttpContext context, System.Threading.CancellationToken cancellationToken)
     {
         Data.PartialRagfairConfig result = ragfairConfigService.Get();
 
-        await context.Response.WriteAsJsonAsync(result, context.RequestAborted);
+        await context.Response.WriteAsJsonAsync(result, cancellationToken);
     }
 
     private Task HandleUnknownRouteAsync(HttpContext context, string requestPath)
