@@ -4,8 +4,16 @@
 
   <PropertyGroup>
     <SptRoot Condition="'$(SptRoot)' == '' and '$(SPT_ROOT)' != ''">$(SPT_ROOT)</SptRoot>
-    <SptManaged>$(SptRoot)\EscapeFromTarkov_Data\Managed</SptManaged>
-    <SptBepInEx>$(SptRoot)\BepInEx</SptBepInEx>
-    <SptRuntime>$(SptRoot)\SPT_Runtime</SptRuntime>
+    <RefDir Condition="'$(RefDir)' == '' and Exists('$(MSBuildThisFileDirectory)../MiyakoCarryService/Ref')">$(MSBuildThisFileDirectory)../MiyakoCarryService/Ref</RefDir>
+    <SharedManaged Condition="'$(SharedManaged)' == '' and Exists('$(MSBuildThisFileDirectory)../../SPT/modules/Shared/Managed')">$(MSBuildThisFileDirectory)../../SPT/modules/Shared/Managed</SharedManaged>
+
+    <SptManaged Condition="'$(SptManaged)' == '' and '$(SptRoot)' != ''">$(SptRoot)/EscapeFromTarkov_Data/Managed</SptManaged>
+    <SptManaged Condition="'$(SptManaged)' == '' and '$(RefDir)' != ''">$(RefDir)</SptManaged>
+
+    <SptBepInEx Condition="'$(SptBepInEx)' == '' and '$(SptRoot)' != ''">$(SptRoot)/BepInEx</SptBepInEx>
+    <SptBepInEx Condition="'$(SptBepInEx)' == '' and '$(RefDir)' != ''">$(RefDir)</SptBepInEx>
+
+    <SptRuntime Condition="'$(SptRuntime)' == '' and '$(SptRoot)' != ''">$(SptRoot)/SPT_Runtime</SptRuntime>
+    <SptRuntime Condition="'$(SptRuntime)' == '' and '$(RefDir)' != ''">$(RefDir)</SptRuntime>
   </PropertyGroup>
 </Project>

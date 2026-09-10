@@ -52,19 +52,23 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="$(SptBepInEx)\core\0Harmony.dll" Private="false" />
-    <Reference Include="$(SptManaged)\Assembly-CSharp.dll" Private="false" />
-    <Reference Include="$(SptBepInEx)\core\BepInEx.dll" Private="false" />
-    <Reference Include="$(SptManaged)\Comfort.dll" Private="false" />
-    <Reference Include="$(SptManaged)\ItemComponent.Types.dll" Private="false" />
-    <Reference Include="$(SptManaged)\Newtonsoft.Json.dll" Private="false" />
-    <Reference Include="$(SptManaged)\Sirenix.Serialization.dll" Private="false" />
-    <Reference Include="$(SptBepInEx)\plugins\spt\spt-common.dll" Private="false" />
-    <Reference Include="$(SptBepInEx)\plugins\spt\spt-reflection.dll" Private="false" />
-    <Reference Include="$(SptManaged)\Unity.TextMeshPro.dll" Private="false" />
-    <Reference Include="$(SptManaged)\UnityEngine.CoreModule.dll" Private="false" />
-    <Reference Include="$(SptManaged)\UnityEngine.IMGUIModule.dll" Private="false" />
-    <Reference Include="$(SptManaged)\UnityEngine.UI.dll" Private="false" />
+    <Reference Include="$(SptBepInEx)\core\0Harmony.dll" Condition="Exists('$(SptBepInEx)\core\0Harmony.dll')" Private="false" />
+    <Reference Include="$(SptBepInEx)/0Harmony.dll" Condition="!Exists('$(SptBepInEx)\core\0Harmony.dll')" Private="false" />
+    <Reference Include="$(SptManaged)/Assembly-CSharp.dll" Private="false" />
+    <Reference Include="$(SptBepInEx)\core\BepInEx.dll" Condition="Exists('$(SptBepInEx)\core\BepInEx.dll')" Private="false" />
+    <Reference Include="$(SptBepInEx)/BepInEx.dll" Condition="!Exists('$(SptBepInEx)\core\BepInEx.dll')" Private="false" />
+    <Reference Include="$(SptManaged)/Comfort.dll" Private="false" />
+    <Reference Include="$(SptManaged)/ItemComponent.Types.dll" Private="false" />
+    <Reference Include="$(SptManaged)/Newtonsoft.Json.dll" Private="false" />
+    <Reference Include="$(SptManaged)/Sirenix.Serialization.dll" Private="false" />
+    <Reference Include="$(SptBepInEx)\plugins\spt\spt-common.dll" Condition="Exists('$(SptBepInEx)\plugins\spt\spt-common.dll')" Private="false" />
+    <Reference Include="$(SptBepInEx)/spt-common.dll" Condition="!Exists('$(SptBepInEx)\plugins\spt\spt-common.dll')" Private="false" />
+    <Reference Include="$(SptBepInEx)\plugins\spt\spt-reflection.dll" Condition="Exists('$(SptBepInEx)\plugins\spt\spt-reflection.dll')" Private="false" />
+    <Reference Include="$(SptBepInEx)/spt-reflection.dll" Condition="!Exists('$(SptBepInEx)\plugins\spt\spt-reflection.dll')" Private="false" />
+    <Reference Include="$(SptManaged)/Unity.TextMeshPro.dll" Private="false" />
+    <Reference Include="$(SptManaged)/UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="$(SptManaged)/UnityEngine.IMGUIModule.dll" Private="false" />
+    <Reference Include="$(SptManaged)/UnityEngine.UI.dll" Private="false" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework.TrimEnd(`0123456789`))' == 'net'">
@@ -72,7 +76,7 @@
       PrivateAssets="all" />
   </ItemGroup>
 
-  <Target Name="GenerateLicenseFile" AfterTargets="Publish">
+  <Target Name="GenerateLicenseFile" AfterTargets="Publish" Condition="Exists('$(LicenseToolPath)')">
     <Message Text="Generating license file..." Importance="high" />
 
     <Exec

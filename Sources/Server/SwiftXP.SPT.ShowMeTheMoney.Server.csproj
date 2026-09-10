@@ -31,13 +31,13 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="$(SptRuntime)\SPTarkov.Common.dll" Private="false" />
-    <Reference Include="$(SptRuntime)\SPTarkov.DI.dll" Private="false" />
-    <Reference Include="$(SptRuntime)\SPTarkov.Server.Core.dll" Private="false" />
-    <Reference Include="$(SptRuntime)\SemanticVersioning.dll" Private="false" />
+    <Reference Include="$(SptRuntime)/SPTarkov.Common.dll" Private="false" />
+    <Reference Include="$(SptRuntime)/SPTarkov.DI.dll" Private="false" />
+    <Reference Include="$(SptRuntime)/SPTarkov.Server.Core.dll" Private="false" />
+    <Reference Include="$(SptRuntime)/SemanticVersioning.dll" Private="false" />
   </ItemGroup>
 
-  <Target Name="GenerateLicenseFile" AfterTargets="Publish">
+  <Target Name="GenerateLicenseFile" AfterTargets="Publish" Condition="Exists('$(LicenseToolPath)')">
     <Message Text="Generating license file..." Importance="high" />
 
     <Exec

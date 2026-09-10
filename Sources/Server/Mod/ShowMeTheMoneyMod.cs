@@ -11,7 +11,6 @@ namespace SwiftXP.SPT.ShowMeTheMoney.Server;
 #pragma warning disable CS9113 // Parameter is unread.
 public class ShowMeTheMoneyMod(ModHttpListener httpListener) : IOnLoad
 #pragma warning restore CS9113 // Parameter is unread.
-    : IOnLoad
 {
     public Task OnLoadAsync(CancellationToken cancellationToken)
     {

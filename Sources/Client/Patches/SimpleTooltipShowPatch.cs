@@ -327,7 +327,7 @@ public class SimpleTooltipShowPatch : ModulePatch
         }
         else if (item is Ammo ammoItemClass)
         {
-            penetrationPower = ammoItemClass2?.PenetrationPower;
+            penetrationPower = ammoItemClass?.PenetrationPower;
         }
 
         if (penetrationPower is not null)
