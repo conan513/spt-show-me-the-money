@@ -365,6 +365,8 @@ FodyWeavers.xsd
 
 # SPT Build Script
 ServerMod/dist
+/dist
+dist/
 
 # Rider
 .idea/
